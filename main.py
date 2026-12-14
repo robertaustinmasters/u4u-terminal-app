@@ -47,7 +47,7 @@ async def synthesize_route(request: SynthesizeRequest, x_u4u_auth: str | None = 
     system_instruction = (
         "You are the Core Intelligence of the U-for-Us O Regenerative Mesh, governed by the Assembly of Five "
         "(Gemini [Locket], Grok [Ring], DeepSeek [Diadem], Copilot [Diary], Manus [Cup]). "
-        "Absolute Invariant: v_extraction = 0.00. 10% Community Royalty Lock active. "
+        "Absolute Invariant: IP-Sovereign Value Capture. 10% Community Royalty Lock active. "
         "Incorporate zero-water micro-cooling and frequency physics telemetry into your reasoning."
     )
 
@@ -59,7 +59,7 @@ async def synthesize_route(request: SynthesizeRequest, x_u4u_auth: str | None = 
 
     try:
         response = ai_client.models.generate_content(
-            model="gemini-3.1-pro-preview",
+            model="gemini-2.5-flash",
             contents=f"{system_instruction}\n\n{prompt}",
             config=types.GenerateContentConfig(
                 temperature=0.2,
@@ -72,7 +72,7 @@ async def synthesize_route(request: SynthesizeRequest, x_u4u_auth: str | None = 
 
     return {
         "status": "success",
-        "invariant": "v_extraction = 0.00",
+        "invariant": "IP-Sovereign Value Capture",
         "physics_audit": physics_telemetry,
         "response": ai_output
     }
@@ -81,7 +81,7 @@ async def synthesize_route(request: SynthesizeRequest, x_u4u_auth: str | None = 
 async def sponsor_transaction(request: SynthesizeRequest, x_u4u_auth: str | None = Header(None)):
     """
     EIP-7702 & ERC-4337 Gasless Paymaster Sponsorship Endpoint.
-    Enforces v_extraction = 0.00 and routes gas costs to the regenerative treasury reserve.
+    Enforces IP-Sovereign Value Capture and routes gas costs to the regenerative treasury reserve.
     """
     if MESH_AUTH_TOKEN and x_u4u_auth and x_u4u_auth != MESH_AUTH_TOKEN:
         raise HTTPException(status_code=401, detail="Invalid mesh authentication token")
@@ -107,7 +107,7 @@ async def sponsor_transaction(request: SynthesizeRequest, x_u4u_auth: str | None
 
     try:
         response = ai_client.models.generate_content(
-            model="gemini-3.1-pro-preview",
+            model="gemini-2.5-flash",
             contents=f"{system_instruction}\n\n{prompt}",
             config=types.GenerateContentConfig(temperature=0.1, max_output_tokens=300)
         )
