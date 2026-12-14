@@ -34,6 +34,33 @@ def evaluate_frequency_physics(payload: str) -> dict:
         "v_extraction": 0.00
     }
 
+def _u4u_generate_with_fallback(model, contents, config):
+    import os, time
+    env_chain = os.getenv("GEMINI_FALLBACK_MODELS", "")
+    models = [m.strip() for m in env_chain.split(",") if m.strip()] or [
+        model,
+        "gemini-3.5-flash",
+        "gemini-2.5-pro",
+        "gemini-2.5-flash-lite",
+    ]
+    last_err = None
+    for m in models:
+        for attempt in range(2):
+            try:
+                return ai_client.models.generate_content(
+                    model=m,
+                    contents=contents,
+                    config=config,
+                )
+            except Exception as err:
+                last_err = err
+                err_str = str(err)
+                if "503" in err_str or "UNAVAILABLE" in err_str or "429" in err_str:
+                    time.sleep(1.5 * (attempt + 1))
+                    continue
+                break
+    raise last_err
+
 @app.post("/api/synthesize")
 async def synthesize_route(request: SynthesizeRequest, x_u4u_auth: str | None = Header(None)):
     if MESH_AUTH_TOKEN and x_u4u_auth and x_u4u_auth != MESH_AUTH_TOKEN:
@@ -58,7 +85,7 @@ async def synthesize_route(request: SynthesizeRequest, x_u4u_auth: str | None = 
     )
 
     try:
-        response = ai_client.models.generate_content(
+        response = _u4u_generate_with_fallback(
             model="gemini-3.5-flash-lite",
             contents=f"{system_instruction}\n\n{prompt}",
             config=types.GenerateContentConfig(
@@ -76,6 +103,33 @@ async def synthesize_route(request: SynthesizeRequest, x_u4u_auth: str | None = 
         "physics_audit": physics_telemetry,
         "response": ai_output
     }
+
+def _u4u_generate_with_fallback(model, contents, config):
+    import os, time
+    env_chain = os.getenv("GEMINI_FALLBACK_MODELS", "")
+    models = [m.strip() for m in env_chain.split(",") if m.strip()] or [
+        model,
+        "gemini-3.5-flash",
+        "gemini-2.5-pro",
+        "gemini-2.5-flash-lite",
+    ]
+    last_err = None
+    for m in models:
+        for attempt in range(2):
+            try:
+                return ai_client.models.generate_content(
+                    model=m,
+                    contents=contents,
+                    config=config,
+                )
+            except Exception as err:
+                last_err = err
+                err_str = str(err)
+                if "503" in err_str or "UNAVAILABLE" in err_str or "429" in err_str:
+                    time.sleep(1.5 * (attempt + 1))
+                    continue
+                break
+    raise last_err
 
 @app.post("/api/paymaster/sponsor")
 async def sponsor_transaction(request: SynthesizeRequest, x_u4u_auth: str | None = Header(None)):
@@ -106,7 +160,7 @@ async def sponsor_transaction(request: SynthesizeRequest, x_u4u_auth: str | None
     prompt = f"Sponsorship Request - Command: [{cmd}], Payload: {text}"
 
     try:
-        response = ai_client.models.generate_content(
+        response = _u4u_generate_with_fallback(
             model="gemini-3.5-flash-lite",
             contents=f"{system_instruction}\n\n{prompt}",
             config=types.GenerateContentConfig(temperature=0.1, max_output_tokens=300)
