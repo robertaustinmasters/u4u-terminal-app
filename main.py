@@ -90,7 +90,7 @@ async def synthesize_route(request: SynthesizeRequest, x_u4u_auth: str | None = 
             contents=f"{system_instruction}\n\n{prompt}",
             config=types.GenerateContentConfig(
                 temperature=0.2,
-                max_output_tokens=500
+                max_output_tokens=1500
             )
         )
         ai_output = response.text
